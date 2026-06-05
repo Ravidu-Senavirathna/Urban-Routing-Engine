@@ -38,6 +38,24 @@ def main():
         edges.append((node, random_existing_node))
         connected_nodes.append(node)
 
+    # Step 3: add some extra random edges for realism
+    added = 0
+    tries = 0
+    while added < EXTRA_EDGES and tries < EXTRA_EDGES * 10:
+        tries += 1
+        a = random.choice(all_nodes)
+        b = random.choice(all_nodes)
+ 
+        if a == b:
+            continue
+ 
+        edge_already_exists = (a, b) in edges or (b, a) in edges
+        if edge_already_exists:
+            continue
+ 
+        edges.append((a, b))
+        added += 1
+ 
 
 if __name__ == "__main__":
     main()
