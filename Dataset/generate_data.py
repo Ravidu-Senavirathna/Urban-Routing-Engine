@@ -13,7 +13,15 @@ SPEED_LIMIT_OPTIONS = [30, 50, 90]  # km/h
 
 
 def main():
-    pass
+    
+    random.seed(RANDOM_SEED)
+ 
+    # Step 1: create node positions
+    positions = {}
+    for node_id in range(NUMBER_OF_NODES):
+        x = round(random.uniform(0, 10), 2)
+        y = round(random.uniform(0, 10), 2)
+        positions[node_id] = (x, y)
 
 
 
