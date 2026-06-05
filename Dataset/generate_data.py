@@ -13,7 +13,7 @@ SPEED_LIMIT_OPTIONS = [30, 50, 90]  # km/h
 
 
 def main():
-    
+
     random.seed(RANDOM_SEED)
  
     # Step 1: create node positions
@@ -23,7 +23,20 @@ def main():
         y = round(random.uniform(0, 10), 2)
         positions[node_id] = (x, y)
 
-
+    # Step 2: connect every node to the network (spanning tree)
+    # We keep a list of nodes already connected, and one by one
+    # attach a new node to a random node that is already connected.
+    all_nodes = list(range(NUMBER_OF_NODES))
+    random.shuffle(all_nodes)
+ 
+    edges = []  # list of (source, target) pairs
+    connected_nodes = [all_nodes[0]]
+    remaining_nodes = all_nodes[1:]
+ 
+    for node in remaining_nodes:
+        random_existing_node = random.choice(connected_nodes)
+        edges.append((node, random_existing_node))
+        connected_nodes.append(node)
 
 
 if __name__ == "__main__":
