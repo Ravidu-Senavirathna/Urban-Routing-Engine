@@ -55,7 +55,29 @@ def main():
  
         edges.append((a, b))
         added += 1
+
+
+    # Step 4: create a side cluster connected by only ONE bridge edge
+    side_cluster_nodes = all_nodes[:SIDE_CLUSTER_SIZE]
+    main_nodes = all_nodes[SIDE_CLUSTER_SIZE:]
  
+    # Remove any edges that accidentally connect the side cluster to
+    # the main network in more than one place
+    cleaned_edges = []
+    for (a, b) in edges:
+        a_in_side = a in side_cluster_nodes
+        b_in_side = b in side_cluster_nodes
+        both_in_side = a_in_side and b_in_side
+        both_in_main = (not a_in_side) and (not b_in_side)
+ 
+        if both_in_side or both_in_main:
+            cleaned_edges.append((a, b))
+        # if the edge crosses between side and main, we skip it here
+        # and add exactly one bridge edge back in below
+
+
+
+        
 
 if __name__ == "__main__":
     main()
