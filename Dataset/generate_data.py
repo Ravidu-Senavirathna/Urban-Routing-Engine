@@ -12,6 +12,8 @@ SPEED_LIMIT_OPTIONS = [30, 50, 90]  # km/h
 
 
 
+
+
 def main():
 
     random.seed(RANDOM_SEED)
@@ -95,6 +97,17 @@ def main():
             x, y = positions[node_id]
             writer.writerow([node_id, x, y])
 
+
+    with open("edges.csv", "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["source", "target", "distance_km", "travel_time_min", "speed_limit_kmh"])
+        for (source, target) in edges:
+            distance_km = round(distance_between(source, target, positions), 2)
+            speed_limit_kmh = random.choice(SPEED_LIMIT_OPTIONS)
+            travel_time_min = round((distance_km / speed_limit_kmh) * 60, 2)
+            writer.writerow([source, target, distance_km, travel_time_min, speed_limit_kmh])
+ 
+    print("Saved nodes.csv and edges.csv")
 
 if __name__ == "__main__":
     main()
