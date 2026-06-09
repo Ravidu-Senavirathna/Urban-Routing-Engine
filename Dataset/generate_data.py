@@ -87,6 +87,13 @@ def main():
     print("Total edges:", len(edges))
 
 
+    # Step 5 + 6: calculate attributes and save to CSV files
+    with open("nodes.csv", "w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["id", "x", "y"])
+        for node_id in range(NUMBER_OF_NODES):
+            x, y = positions[node_id]
+            writer.writerow([node_id, x, y])
 
 
 if __name__ == "__main__":
