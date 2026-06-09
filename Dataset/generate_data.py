@@ -75,9 +75,19 @@ def main():
         # if the edge crosses between side and main, we skip it here
         # and add exactly one bridge edge back in below
 
+    # Add exactly one bridge edge connecting the two groups
+    bridge_node_main = random.choice(main_nodes)
+    bridge_node_side = random.choice(side_cluster_nodes)
+    cleaned_edges.append((bridge_node_main, bridge_node_side))
+ 
+    edges = cleaned_edges
+ 
+    print("Bottleneck node to expect:", bridge_node_main)
+    print("Total nodes:", NUMBER_OF_NODES)
+    print("Total edges:", len(edges))
 
 
-        
+
 
 if __name__ == "__main__":
     main()
