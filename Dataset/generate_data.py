@@ -11,7 +11,10 @@ RANDOM_SEED = 42          # keep this fixed so results are repeatable
 SPEED_LIMIT_OPTIONS = [30, 50, 90]  # km/h
 
 
-
+def distance_between(node_a, node_b, positions):
+    x1, y1 = positions[node_a]
+    x2, y2 = positions[node_b]
+    return math.sqrt((x1 - x2) ** 2 + (y1 - y2) ** 2)
 
 
 def main():
