@@ -5,6 +5,19 @@ NODES_FILE = "nodes.csv"
 EDGES_FILE = "edges.csv"
 
 
+def load_nodes(filename):
+    positions = {}
+    with open(filename, newline="") as file:
+        reader = csv.DictReader(file)
+        for row in reader:
+            node_id = int(row["id"])
+            x = float(row["x"])
+            y = float(row["y"])
+            positions[node_id] = (x, y)
+    return positions
+
+
+
 def main():
     pass
 
