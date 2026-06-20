@@ -4,8 +4,8 @@ import random
 
 
 # You can change these values to generate different dataset sizes
-NUMBER_OF_NODES = 25
-SIDE_CLUSTER_SIZE = 4     # how many nodes go into the side cluster
+NUMBER_OF_NODES = 50
+SIDE_CLUSTER_SIZE = 8     # how many nodes go into the side cluster
 RANDOM_SEED = 42          # keep this fixed so results are repeatable
  
 SPEED_LIMIT_OPTIONS = [30, 50, 90]  # km/h
