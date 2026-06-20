@@ -16,7 +16,15 @@ def load_nodes(filename):
             positions[node_id] = (x, y)
     return positions
 
-
+def load_edges(filename):
+    edges = []
+    with open(filename, newline="") as file:
+        reader = csv.DictReader(file)
+        for row in reader:
+            source = int(row["source"])
+            target = int(row["target"])
+            edges.append((source, target))
+    return edges
 
 def main():
     pass
