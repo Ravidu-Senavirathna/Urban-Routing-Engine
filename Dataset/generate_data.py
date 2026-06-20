@@ -3,8 +3,8 @@ import math
 import random
 
 
+# You can change these values to generate different dataset sizes
 NUMBER_OF_NODES = 25
-EXTRA_EDGES = 35          # extra edges added on top of the spanning tree
 SIDE_CLUSTER_SIZE = 4     # how many nodes go into the side cluster
 RANDOM_SEED = 42          # keep this fixed so results are repeatable
  
@@ -22,15 +22,34 @@ def main():
     random.seed(RANDOM_SEED)
  
     # Step 1: create node positions
+    # Instead of placing nodes at fully random positions (which tends
+    # to leave empty gaps and create isolated clusters), we place them
+    # on a grid with a small random "jitter". This spreads nodes out
+    # evenly across the map, like real intersections in a city grid,
+    # while still looking natural instead of perfectly straight.
     positions = {}
+    grid_size = math.ceil(math.sqrt(NUMBER_OF_NODES))
+    spacing = 10 / grid_size
+ 
+    grid_cells = [(row, col) for row in range(grid_size) for col in range(grid_size)]
+    random.shuffle(grid_cells)
+ 
     for node_id in range(NUMBER_OF_NODES):
-        x = round(random.uniform(0, 10), 2)
-        y = round(random.uniform(0, 10), 2)
+        row, col = grid_cells[node_id]
+        base_x = col * spacing + spacing / 2
+        base_y = row * spacing + spacing / 2
+        jitter_x = random.uniform(-spacing * 0.3, spacing * 0.3)
+        jitter_y = random.uniform(-spacing * 0.3, spacing * 0.3)
+        x = round(base_x + jitter_x, 2)
+        y = round(base_y + jitter_y, 2)
         positions[node_id] = (x, y)
 
     # Step 2: connect every node to the network (spanning tree)
-    # We keep a list of nodes already connected, and one by one
-    # attach a new node to a random node that is already connected.
+    # Real roads mostly connect nearby intersections, not ones on
+    # opposite sides of the city. So instead of picking a random
+    # already-connected node, we connect each new node to its
+    # NEAREST already-connected node. This is what makes the map
+    # look like a real road layout instead of a tangled mess.
     all_nodes = list(range(NUMBER_OF_NODES))
     random.shuffle(all_nodes)
  
@@ -39,32 +58,47 @@ def main():
     remaining_nodes = all_nodes[1:]
  
     for node in remaining_nodes:
-        random_existing_node = random.choice(connected_nodes)
-        edges.append((node, random_existing_node))
+        nearest_node = None
+        nearest_distance = None
+        for existing_node in connected_nodes:
+            d = distance_between(node, existing_node, positions)
+            if nearest_distance is None or d < nearest_distance:
+                nearest_distance = d
+                nearest_node = existing_node
+ 
+        edges.append((node, nearest_node))
         connected_nodes.append(node)
 
-    # Step 3: add some extra random edges for realism
-    added = 0
-    tries = 0
-    while added < EXTRA_EDGES and tries < EXTRA_EDGES * 10:
-        tries += 1
-        a = random.choice(all_nodes)
-        b = random.choice(all_nodes)
+    # Step 3: add extra edges so every node connects to its nearby
+    # neighbours (not just the single nearest one from the spanning
+    # tree). This is what stops the map from looking like separate
+    # clusters - every node gets 2-3 local connections, like a real
+    # street grid where each intersection touches several roads.
+    NEIGHBOURS_PER_NODE = 3
  
-        if a == b:
-            continue
+    for node in all_nodes:
+        others = [n for n in all_nodes if n != node]
+        others_sorted_by_distance = sorted(
+            others, key=lambda n: distance_between(node, n, positions)
+        )
+        nearest_few = others_sorted_by_distance[:NEIGHBOURS_PER_NODE]
  
-        edge_already_exists = (a, b) in edges or (b, a) in edges
-        if edge_already_exists:
-            continue
- 
-        edges.append((a, b))
-        added += 1
+        for other in nearest_few:
+            edge_already_exists = (node, other) in edges or (other, node) in edges
+            if not edge_already_exists:
+                edges.append((node, other))
 
 
-    # Step 4: create a side cluster connected by only ONE bridge edge
-    side_cluster_nodes = all_nodes[:SIDE_CLUSTER_SIZE]
-    main_nodes = all_nodes[SIDE_CLUSTER_SIZE:]
+    # Step 4: create a side cluster connected by only ONE bridge edge.
+    # Pick a random "anchor" node, then choose its nearest neighbours
+    # to form the cluster, so the side cluster is grouped together in
+    # space (like a small suburb) instead of scattered randomly.
+    anchor_node = random.choice(all_nodes)
+    nodes_by_distance_to_anchor = sorted(
+        all_nodes, key=lambda n: distance_between(n, anchor_node, positions)
+    )
+    side_cluster_nodes = nodes_by_distance_to_anchor[:SIDE_CLUSTER_SIZE]
+    main_nodes = [n for n in all_nodes if n not in side_cluster_nodes]
  
     # Remove any edges that accidentally connect the side cluster to
     # the main network in more than one place
@@ -79,10 +113,21 @@ def main():
             cleaned_edges.append((a, b))
         # if the edge crosses between side and main, we skip it here
         # and add exactly one bridge edge back in below
-
-    # Add exactly one bridge edge connecting the two groups
-    bridge_node_main = random.choice(main_nodes)
-    bridge_node_side = random.choice(side_cluster_nodes)
+ 
+    # Add exactly one bridge edge connecting the two groups.
+    # Pick the closest pair of nodes between the two groups so the
+    # bridge looks like a real connecting road, not a random long line.
+    bridge_node_main = None
+    bridge_node_side = None
+    bridge_distance = None
+    for m in main_nodes:
+        for s in side_cluster_nodes:
+            d = distance_between(m, s, positions)
+            if bridge_distance is None or d < bridge_distance:
+                bridge_distance = d
+                bridge_node_main = m
+                bridge_node_side = s
+ 
     cleaned_edges.append((bridge_node_main, bridge_node_side))
  
     edges = cleaned_edges
@@ -90,8 +135,7 @@ def main():
     print("Bottleneck node to expect:", bridge_node_main)
     print("Total nodes:", NUMBER_OF_NODES)
     print("Total edges:", len(edges))
-
-
+ 
     # Step 5 + 6: calculate attributes and save to CSV files
     with open("nodes.csv", "w", newline="") as file:
         writer = csv.writer(file)
@@ -99,8 +143,7 @@ def main():
         for node_id in range(NUMBER_OF_NODES):
             x, y = positions[node_id]
             writer.writerow([node_id, x, y])
-
-
+ 
     with open("edges.csv", "w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["source", "target", "distance_km", "travel_time_min", "speed_limit_kmh"])

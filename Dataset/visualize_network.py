@@ -50,10 +50,6 @@ def main():
     plt.gca().set_aspect("equal")
     plt.tight_layout()
     plt.show()
- 
-    print("Saved network_map.png")
-
-
 
 if __name__ == "__main__":
     main()
