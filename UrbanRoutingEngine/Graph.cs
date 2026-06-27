@@ -69,5 +69,42 @@ namespace UrbanRoutingEngine
         }
 
         public int NodeCount => _nodes.Count;
+
+        // --- Loading, now living directly on Graph ---
+        // Static because it builds and returns a brand new Graph,
+        // rather than operating on an existing instance (you call
+        // Graph.LoadFromCsv(...), not someGraph.LoadFromCsv(...))
+        public static Graph LoadFromCsv(string nodesFilePath, string edgesFilePath)
+        {
+            var graph = new Graph();
+
+            var nodeLines = File.ReadAllLines(nodesFilePath);
+            for (int i = 1; i < nodeLines.Length; i++)
+            {
+                var parts = nodeLines[i].Split(',');
+
+                int id = int.Parse(parts[0]);
+                double x = double.Parse(parts[1]);
+                double y = double.Parse(parts[2]);
+
+                graph.AddNode(new Node(id, x, y));
+            }
+
+            var edgeLines = File.ReadAllLines(edgesFilePath);
+            for (int i = 1; i < edgeLines.Length; i++)
+            {
+                var parts = edgeLines[i].Split(',');
+
+                int source = int.Parse(parts[0]);
+                int target = int.Parse(parts[1]);
+                double distanceKm = double.Parse(parts[2]);
+                double travelTimeMin = double.Parse(parts[3]);
+                int speedLimitKmh = int.Parse(parts[4]);
+
+                graph.AddEdge(new Edge(source, target, distanceKm, travelTimeMin, speedLimitKmh));
+            }
+
+            return graph;
+        }
     }
 }
