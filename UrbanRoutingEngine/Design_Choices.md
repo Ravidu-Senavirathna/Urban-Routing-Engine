@@ -58,3 +58,12 @@ Overall: The Edge class stores the important road information while keeping the 
 * Tarjan's algorithm needs extra care because every road is stored in both directions. During DFS, we must make sure that simply going back along the same road isn't incorrectly treated as finding a new connection.
 
 Overall: The Graph class manages all nodes and their connections. It keeps the data protected, makes roads two-way automatically, and gives the algorithms simple methods to access what they need.
+
+## `Dijkstra.cs`
+
+* Returns `(path, totalCost)` → Gives both the shortest route and its cost, so Program.cs can display the actual path without recalculating.
+* `useTravelTime` boolean → Lets the same Dijkstra algorithm work with either distance or travel time, avoiding duplicate methods.
+* `PriorityQueue<int, double>` → Uses a min-heap to efficiently find the next closest node, giving Dijkstra O((V + E) log V) performance.
+* `visited.Contains(current)` → Handles duplicate/stale entries in the priority queue using lazy deletion, avoiding costly priority-queue updates.
+* Early exit at destination → Stops once the destination is dequeued because its shortest distance is finalized, improving performance.
+* previous dictionary + reconstruction → Stores each node's predecessor so the algorithm can rebuild the actual shortest path, not just its cost.
