@@ -34,8 +34,9 @@ def load_edges(filename):
         for row in reader:
             source = int(row["source"])
             target = int(row["target"])
+            distance = float(row["distance_km"])
 
-            edges.append((source, target))
+            edges.append((source, target, distance))
 
     return edges
 
@@ -54,10 +55,17 @@ def main():
     edges = load_edges(EDGES_FILE)
 
     # ------------------------------------------
-    # Check that every consecutive pair exists
+    # Create a set of graph edges
     # ------------------------------------------
 
-    edge_set = set(edges)
+    edge_set = set()
+
+    for source, target, distance in edges:
+        edge_set.add((source, target))
+
+    # ------------------------------------------
+    # Check the supplied path
+    # ------------------------------------------
 
     print("\nChecking path...")
 
@@ -78,11 +86,10 @@ def main():
     print()
 
     if not valid_path:
-        print("WARNING: The supplied path contains missing edges.")
-        print("Only edges that actually exist in the graph will be highlighted.\n")
+        print("WARNING: The supplied path contains missing edges.\n")
 
     # ------------------------------------------
-    # Create set of valid path edges
+    # Create set of path edges
     # ------------------------------------------
 
     path_edges = set()
@@ -96,20 +103,28 @@ def main():
             path_edges.add((source, target))
 
     # ------------------------------------------
-    # Draw graph
+    # Create figure
     # ------------------------------------------
 
-    plt.figure(figsize=(9, 9))
+    plt.figure(figsize=(11, 11))
 
-    # Draw edges
-    for source, target in edges:
+    # ------------------------------------------
+    # Draw edges + distance labels
+    # ------------------------------------------
+
+    for source, target, distance in edges:
 
         x1, y1 = positions[source]
         x2, y2 = positions[target]
 
-        if (source, target) in path_edges:
+        is_path_edge = (source, target) in path_edges
 
-            # Highlight shortest path
+        # ------------------------------
+        # Draw edge
+        # ------------------------------
+
+        if is_path_edge:
+
             plt.plot(
                 [x1, x2],
                 [y1, y2],
@@ -120,7 +135,6 @@ def main():
 
         else:
 
-            # Normal edges
             plt.plot(
                 [x1, x2],
                 [y1, y2],
@@ -128,6 +142,47 @@ def main():
                 linewidth=1,
                 zorder=1
             )
+
+        # ------------------------------
+        # Calculate middle of edge
+        # ------------------------------
+
+        mid_x = (x1 + x2) / 2
+        mid_y = (y1 + y2) / 2
+
+        # ------------------------------
+        # Distance label
+        # ------------------------------
+
+        if is_path_edge:
+
+            label_color = "red"
+            label_size = 9
+            font_weight = "bold"
+
+        else:
+
+            label_color = "dimgray"
+            label_size = 7
+            font_weight = "normal"
+
+        plt.text(
+            mid_x,
+            mid_y,
+            f"{distance:.2f} km",
+            fontsize=label_size,
+            color=label_color,
+            fontweight=font_weight,
+            ha="center",
+            va="center",
+            zorder=5,
+            bbox=dict(
+                facecolor="white",
+                edgecolor="none",
+                alpha=0.7,
+                pad=1
+            )
+        )
 
     # ------------------------------------------
     # Draw nodes
