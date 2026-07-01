@@ -62,6 +62,7 @@ def main():
 
     for source, target, distance in edges:
         edge_set.add((source, target))
+        edge_set.add((target, source))
 
     # ------------------------------------------
     # Check the supplied path
@@ -101,6 +102,7 @@ def main():
 
         if (source, target) in edge_set:
             path_edges.add((source, target))
+            path_edges.add((target, source))
 
     # ------------------------------------------
     # Create figure
