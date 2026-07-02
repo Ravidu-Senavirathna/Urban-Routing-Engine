@@ -63,9 +63,14 @@ namespace UrbanRoutingEngine
             return _nodes[nodeId];
         }
 
-        public IEnumerable<int> GetAllNodeIds()
+        public List<int> GetAllNodeIds()
         {
-            return _nodes.Keys;
+            List<int> ids = new List<int>();
+            foreach (int id in _nodes.Keys)
+            {
+                ids.Add(id);
+            }
+            return ids;
         }
 
         public int NodeCount => _nodes.Count;
