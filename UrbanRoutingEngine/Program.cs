@@ -1,10 +1,27 @@
 ﻿using UrbanRoutingEngine;
 using UrbanRoutingEngine.Algorithms;
 
-var graph = Graph.LoadFromCsv("Data/nodes.csv", "Data/edges.csv");
+Graph graph = Graph.LoadFromCsv("Data/nodes.csv", "Data/edges.csv");
 
-Console.WriteLine($"Loaded {graph.NodeCount} nodes.");
+Console.WriteLine("Loaded " + graph.NodeCount + " nodes.");
 
-var (path, cost) = Dijkstra.FindShortestPath(graph, 0, 10);
-Console.WriteLine($"Path: {string.Join(", ", path)}");
-Console.WriteLine($"Total distance: {cost}km");
+HashSet<string> blockedRoads = new HashSet<string>();
+
+PathResult result = Dijkstra.FindShortestPath(graph, 0, 10, true, blockedRoads);
+
+Console.WriteLine("Path: " + string.Join(", ", result.Path));
+Console.WriteLine("Total distance: " + result.TotalCost.ToString("F2") + "km");
+
+
+
+ReachabilityResult reach = Reachability.FindReachableNodes(graph, 0, 20.0, true, null);
+
+Console.WriteLine("Nodes reachable within 10km of node 0:");
+foreach (var nodeId in reach.ReachableNodeIds)
+{
+    Console.WriteLine("  Node " + nodeId + " - " + reach.DistanceToEachNode[nodeId].ToString("F2") + "km");
+}
+
+
+bool connected = Connectivity.IsFullyConnected(graph);
+Console.WriteLine("Network fully connected: " + connected);
