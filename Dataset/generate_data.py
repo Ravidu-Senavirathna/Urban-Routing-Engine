@@ -8,7 +8,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 
 # You can change these values to generate different dataset sizes
-NUMBER_OF_NODES = 50
+NUMBER_OF_NODES = 50000
 SIDE_CLUSTER_SIZE = 8     # how many nodes go into the side cluster
 RANDOM_SEED = 42          # keep this fixed so results are repeatable
  
@@ -141,14 +141,14 @@ def main():
     print("Total edges:", len(edges))
  
     # Step 5 + 6: calculate attributes and save to CSV files
-    with open(SCRIPT_DIR / "nodes.csv", "w", newline="") as file:
+    with open(SCRIPT_DIR / f"nodes{NUMBER_OF_NODES}.csv", "w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["id", "x", "y"])
         for node_id in range(NUMBER_OF_NODES):
             x, y = positions[node_id]
             writer.writerow([node_id, x, y])
  
-    with open(SCRIPT_DIR / "edges.csv", "w", newline="") as file:
+    with open(SCRIPT_DIR / f"edges{NUMBER_OF_NODES}.csv", "w", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["source", "target", "distance_km", "travel_time_min", "speed_limit_kmh"])
         for (source, target) in edges:
