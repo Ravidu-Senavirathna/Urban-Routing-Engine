@@ -25,3 +25,24 @@ foreach (var nodeId in reach.ReachableNodeIds)
 
 bool connected = Connectivity.IsFullyConnected(graph);
 Console.WriteLine("Network fully connected: " + connected);
+
+
+
+
+BottleneckResult bottlenecks = Bottlenecks.FindArticulationPointsAndBridges(graph);
+
+Console.WriteLine("Articulation points (critical cities):");
+foreach (int nodeId in bottlenecks.ArticulationPoints)
+{
+    Console.WriteLine("  Node " + nodeId);
+}
+
+Console.WriteLine("Bridges (critical roads):");
+foreach (Bridge bridge in bottlenecks.Bridges)
+{
+    Console.WriteLine("  " + bridge.ToString());
+}
+
+
+
+PerformanceTest.RunAllSizes();
