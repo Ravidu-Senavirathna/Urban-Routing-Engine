@@ -1,48 +1,310 @@
 ﻿using UrbanRoutingEngine;
 using UrbanRoutingEngine.Algorithms;
 
-Graph graph = Graph.LoadFromCsv("Data/nodes.csv", "Data/edges.csv");
-
-Console.WriteLine("Loaded " + graph.NodeCount + " nodes.");
-
+// These need to stay alive across the whole menu loop, so they're
+// declared here at the top, not inside any single menu option.
+Graph graph = null;
 HashSet<string> blockedRoads = new HashSet<string>();
 
-PathResult result = Dijkstra.FindShortestPath(graph, 0, 10, true, blockedRoads);
+bool running = true;
 
-Console.WriteLine("Path: " + string.Join(", ", result.Path));
-Console.WriteLine("Total distance: " + result.TotalCost.ToString("F2") + "km");
-
-
-
-ReachabilityResult reach = Reachability.FindReachableNodes(graph, 0, 20.0, true, null);
-
-Console.WriteLine("Nodes reachable within 10km of node 0:");
-foreach (var nodeId in reach.ReachableNodeIds)
+while (running)
 {
-    Console.WriteLine("  Node " + nodeId + " - " + reach.DistanceToEachNode[nodeId].ToString("F2") + "km");
+    PrintMenu();
+    string choice = Console.ReadLine();
+    Console.WriteLine();
+
+    if (choice == "1")
+    {
+        graph = LoadNetwork();
+    }
+    else if (choice == "2")
+    {
+        Console.WriteLine("Manual add - not implemented yet.");
+    }
+    else if (choice == "3")
+    {
+        Console.WriteLine("Manual remove/reconnect - not implemented yet.");
+    }
+    else if (choice == "4")
+    {
+        if (GraphIsLoaded(graph))
+        {
+            BlockOrUnblockRoad(blockedRoads);
+        }
+    }
+    else if (choice == "5")
+    {
+        if (GraphIsLoaded(graph))
+        {
+            ShowSummary(graph);
+        }
+    }
+    else if (choice == "6")
+    {
+        if (GraphIsLoaded(graph))
+        {
+            RunShortestPath(graph, blockedRoads);
+        }
+    }
+    else if (choice == "7")
+    {
+        if (GraphIsLoaded(graph))
+        {
+            RunReachability(graph, blockedRoads);
+        }
+    }
+    else if (choice == "8")
+    {
+        if (GraphIsLoaded(graph))
+        {
+            RunConnectivityCheck(graph);
+        }
+    }
+    else if (choice == "9")
+    {
+        if (GraphIsLoaded(graph))
+        {
+            RunBottleneckDetection(graph);
+        }
+    }
+    else if (choice == "10")
+    {
+        PerformanceTest.RunAllSizes();
+    }
+    else if (choice == "11")
+    {
+        Console.WriteLine("Export to CSV - not implemented yet.");
+    }
+    else if (choice == "0")
+    {
+        running = false;
+    }
+    else
+    {
+        Console.WriteLine("Invalid choice, please try again.");
+    }
+
+    Console.WriteLine();
+}
+
+Console.WriteLine("Goodbye.");
+
+
+// ---------- Menu display ----------
+
+void PrintMenu()
+{
+    Console.WriteLine("=== Urban Routing Engine ===");
+    Console.WriteLine("1. Add cities and roads using CSV files");
+    Console.WriteLine("2. Manually add cities and roads");
+    Console.WriteLine("3. Manually remove and reconnect roads and cities");
+    Console.WriteLine("4. Manually block or unblock a road");
+    Console.WriteLine("5. Show network summary");
+    Console.WriteLine("6. Find shortest path");
+    Console.WriteLine("7. Find nodes reachable within a travel budget");
+    Console.WriteLine("8. Check if the whole network is connected");
+    Console.WriteLine("9. Find critical nodes/roads (bottlenecks)");
+    Console.WriteLine("10. Run performance test");
+    Console.WriteLine("11. Export the map to CSV files");
+    Console.WriteLine("0. Exit");
+    Console.Write("Choose an option: ");
 }
 
 
-bool connected = Connectivity.IsFullyConnected(graph);
-Console.WriteLine("Network fully connected: " + connected);
+// ---------- Helper: check a graph is loaded before using it ----------
 
-
-
-
-BottleneckResult bottlenecks = Bottlenecks.FindArticulationPointsAndBridges(graph);
-
-Console.WriteLine("Articulation points (critical cities):");
-foreach (int nodeId in bottlenecks.ArticulationPoints)
+bool GraphIsLoaded(Graph graph)
 {
-    Console.WriteLine("  Node " + nodeId);
-}
-
-Console.WriteLine("Bridges (critical roads):");
-foreach (Bridge bridge in bottlenecks.Bridges)
-{
-    Console.WriteLine("  " + bridge.ToString());
+    if (graph == null)
+    {
+        Console.WriteLine("No network loaded yet. Choose option 1 first.");
+        return false;
+    }
+    return true;
 }
 
 
+// ---------- Option 1: Load network ----------
 
-PerformanceTest.RunAllSizes();
+Graph LoadNetwork()
+{
+    Console.WriteLine("Choose dataset size:");
+    Console.WriteLine("1) 25 nodes   2) 50 nodes   3) 100 nodes   4) 500 nodes");
+    string sizeChoice = Console.ReadLine();
+
+    string size;
+    if (sizeChoice == "1")
+    {
+        size = "25";
+    }
+    else if (sizeChoice == "2")
+    {
+        size = "50";
+    }
+    else if (sizeChoice == "3")
+    {
+        size = "100";
+    }
+    else if (sizeChoice == "4")
+    {
+        size = "500";
+    }
+    else
+    {
+        Console.WriteLine("Invalid choice, defaulting to 50.");
+        size = "50";
+    }
+
+    string nodesPath = "Data/nodes" + size + ".csv";
+    string edgesPath = "Data/edges" + size + ".csv";
+
+    Graph loadedGraph = Graph.LoadFromCsv(nodesPath, edgesPath);
+    Console.WriteLine("Loaded " + loadedGraph.NodeCount + " nodes.");
+    return loadedGraph;
+}
+
+
+// ---------- Option 4: Block/unblock a road ----------
+
+void BlockOrUnblockRoad(HashSet<string> blockedRoads)
+{
+    int nodeA = ReadInt("Enter the first node ID: ");
+    int nodeB = ReadInt("Enter the second node ID: ");
+
+    string roadKey = Dijkstra.MakeRoadKey(nodeA, nodeB);
+
+    if (blockedRoads.Contains(roadKey))
+    {
+        blockedRoads.Remove(roadKey);
+        Console.WriteLine("Road " + nodeA + " - " + nodeB + " is now UNBLOCKED.");
+    }
+    else
+    {
+        blockedRoads.Add(roadKey);
+        Console.WriteLine("Road " + nodeA + " - " + nodeB + " is now BLOCKED.");
+    }
+}
+
+
+// ---------- Option 5: Network summary ----------
+
+void ShowSummary(Graph graph)
+{
+    List<int> allNodeIds = graph.GetAllNodeIds();
+
+    int totalEdgeEntries = 0;
+    foreach (int nodeId in allNodeIds)
+    {
+        totalEdgeEntries = totalEdgeEntries + graph.GetNeighbors(nodeId).Count;
+    }
+
+    // Every road is stored twice internally (once per direction),
+    // so divide by 2 to get the real number of roads.
+    int realRoadCount = totalEdgeEntries / 2;
+
+    Console.WriteLine("Nodes: " + graph.NodeCount);
+    Console.WriteLine("Roads: " + realRoadCount);
+}
+
+
+// ---------- Option 6: Shortest path ----------
+
+void RunShortestPath(Graph graph, HashSet<string> blockedRoads)
+{
+    int startId = ReadInt("Enter start node ID: ");
+    int endId = ReadInt("Enter destination node ID: ");
+
+    PathResult result = Dijkstra.FindShortestPath(graph, startId, endId, false, blockedRoads);
+
+    if (result.Path.Count == 0)
+    {
+        Console.WriteLine("No path found.");
+    }
+    else
+    {
+        Console.WriteLine("Path: " + string.Join(" -> ", result.Path));
+        Console.WriteLine("Total distance: " + result.TotalCost.ToString("F2") + "km");
+    }
+}
+
+
+// ---------- Option 7: Reachability ----------
+
+void RunReachability(Graph graph, HashSet<string> blockedRoads)
+{
+    int startId = ReadInt("Enter start node ID: ");
+    double budget = ReadDouble("Enter travel budget (km): ");
+
+    ReachabilityResult result = Reachability.FindReachableNodes(graph, startId, budget, false, blockedRoads);
+
+    Console.WriteLine("Nodes reachable within " + budget + "km:");
+    foreach (int nodeId in result.ReachableNodeIds)
+    {
+        Console.WriteLine("  Node " + nodeId + " - " + result.DistanceToEachNode[nodeId].ToString("F2") + "km");
+    }
+}
+
+
+// ---------- Option 8: Connectivity ----------
+
+void RunConnectivityCheck(Graph graph)
+{
+    bool connected = Connectivity.IsFullyConnected(graph);
+    Console.WriteLine("Network fully connected: " + connected);
+}
+
+
+// ---------- Option 9: Bottleneck detection ----------
+
+void RunBottleneckDetection(Graph graph)
+{
+    BottleneckResult result = Bottlenecks.FindArticulationPointsAndBridges(graph);
+
+    Console.WriteLine("Articulation points (critical cities):");
+    foreach (int nodeId in result.ArticulationPoints)
+    {
+        Console.WriteLine("  Node " + nodeId);
+    }
+
+    Console.WriteLine("Bridges (critical roads):");
+    foreach (Bridge bridge in result.Bridges)
+    {
+        Console.WriteLine("  " + bridge.ToString());
+    }
+}
+
+
+// ---------- Input helpers ----------
+
+int ReadInt(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        string input = Console.ReadLine();
+        int value;
+        bool success = int.TryParse(input, out value);
+        if (success)
+        {
+            return value;
+        }
+        Console.WriteLine("Please enter a valid whole number.");
+    }
+}
+
+double ReadDouble(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt);
+        string input = Console.ReadLine();
+        double value;
+        bool success = double.TryParse(input, out value);
+        if (success)
+        {
+            return value;
+        }
+        Console.WriteLine("Please enter a valid number.");
+    }
+}
