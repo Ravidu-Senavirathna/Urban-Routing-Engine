@@ -31,7 +31,7 @@ while (running)
     {
         if (GraphIsLoaded(graph))
         {
-            BlockOrUnblockRoad(blockedRoads);
+            BlockOrUnblockRoad(graph, blockedRoads);
         }
     }
     else if (choice == "5")
@@ -168,10 +168,19 @@ Graph LoadNetwork()
 
 // ---------- Option 4: Block/unblock a road ----------
 
-void BlockOrUnblockRoad(HashSet<string> blockedRoads)
+void BlockOrUnblockRoad(Graph graph, HashSet<string> blockedRoads)
 {
     int nodeA = ReadInt("Enter the first node ID: ");
     int nodeB = ReadInt("Enter the second node ID: ");
+
+    if (NodeExists(graph, nodeA) == false)
+    {
+        return;
+    }
+    if (NodeExists(graph, nodeB) == false)
+    {
+        return;
+    }
 
     string roadKey = Dijkstra.MakeRoadKey(nodeA, nodeB);
 
@@ -216,6 +225,15 @@ void RunShortestPath(Graph graph, HashSet<string> blockedRoads)
     int startId = ReadInt("Enter start node ID: ");
     int endId = ReadInt("Enter destination node ID: ");
 
+    if (NodeExists(graph, startId) == false)
+    {
+        return;
+    }
+    if (NodeExists(graph, endId) == false)
+    {
+        return;
+    }
+
     PathResult result = Dijkstra.FindShortestPath(graph, startId, endId, false, blockedRoads);
 
     if (result.Path.Count == 0)
@@ -235,6 +253,12 @@ void RunShortestPath(Graph graph, HashSet<string> blockedRoads)
 void RunReachability(Graph graph, HashSet<string> blockedRoads)
 {
     int startId = ReadInt("Enter start node ID: ");
+
+    if (NodeExists(graph, startId) == false)
+    {
+        return;
+    }
+
     double budget = ReadDouble("Enter travel budget (km): ");
 
     ReachabilityResult result = Reachability.FindReachableNodes(graph, startId, budget, false, blockedRoads);
@@ -308,6 +332,16 @@ double ReadDouble(string prompt)
         }
         Console.WriteLine("Please enter a valid number.");
     }
+}
+
+bool NodeExists(Graph graph, int nodeId)
+{
+    bool exists = graph.GetAllNodeIds().Contains(nodeId);
+    if (exists == false)
+    {
+        Console.WriteLine("City " + nodeId + " does not exist in the network.");
+    }
+    return exists;
 }
 
 
