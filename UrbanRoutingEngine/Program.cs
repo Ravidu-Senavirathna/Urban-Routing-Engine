@@ -259,14 +259,29 @@ void RunReachability(Graph graph, HashSet<string> blockedRoads)
         return;
     }
 
-    double budget = ReadDouble("Enter travel budget (km): ");
+    Console.WriteLine("Choose budget type:");
+    Console.WriteLine("1) Distance (km)   2) Travel time (minutes)");
+    string metricChoice = Console.ReadLine();
 
-    ReachabilityResult result = Reachability.FindReachableNodes(graph, startId, budget, false, blockedRoads);
+    bool useTravelTime = (metricChoice == "2");
+    string unitLabel;
+    if (useTravelTime)
+    {
+        unitLabel = "min";
+    }
+    else
+    {
+        unitLabel = "km";
+    }
 
-    Console.WriteLine("Nodes reachable within " + budget + "km:");
+    double budget = ReadDouble("Enter travel budget (" + unitLabel + "): ");
+
+    ReachabilityResult result = Reachability.FindReachableNodes(graph, startId, budget, useTravelTime, blockedRoads);
+
+    Console.WriteLine("Nodes reachable within " + budget + unitLabel + ":");
     foreach (int nodeId in result.ReachableNodeIds)
     {
-        Console.WriteLine("  Node " + nodeId + " - " + result.DistanceToEachNode[nodeId].ToString("F2") + "km");
+        Console.WriteLine("  Node " + nodeId + " - " + result.DistanceToEachNode[nodeId].ToString("F2") + unitLabel);
     }
 }
 
