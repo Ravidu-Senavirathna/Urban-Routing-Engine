@@ -1,5 +1,6 @@
 ﻿using UrbanRoutingEngine;
 using UrbanRoutingEngine.Algorithms;
+using UrbanRoutingEngine.Models;
 
 // These need to stay alive across the whole menu loop, so they're
 // declared here at the top, not inside any single menu option.
@@ -20,7 +21,7 @@ while (running)
     }
     else if (choice == "2")
     {
-        Console.WriteLine("Manual add - not implemented yet.");
+        graph = ManualAddCitiesAndRoads(graph);
     }
     else if (choice == "3")
     {
@@ -307,4 +308,81 @@ double ReadDouble(string prompt)
         }
         Console.WriteLine("Please enter a valid number.");
     }
+}
+
+
+
+Graph ManualAddCitiesAndRoads(Graph graph)
+{
+    if (graph == null)
+    {
+        graph = new Graph();
+        Console.WriteLine("No network was loaded, so a new empty network was created.");
+    }
+
+    bool addingMore = true;
+
+    while (addingMore)
+    {
+        Console.WriteLine("1) Add a city   2) Add a road   3) Done");
+        string choice = Console.ReadLine();
+
+        if (choice == "1")
+        {
+            AddCity(graph);
+        }
+        else if (choice == "2")
+        {
+            AddRoad(graph);
+        }
+        else if (choice == "3")
+        {
+            addingMore = false;
+        }
+        else
+        {
+            Console.WriteLine("Invalid choice.");
+        }
+    }
+
+    return graph;
+}
+
+void AddCity(Graph graph)
+{
+    int id = ReadInt("Enter new city ID: ");
+
+    if (graph.GetAllNodeIds().Contains(id))
+    {
+        Console.WriteLine("A city with that ID already exists. Choose a different ID.");
+        return;
+    }
+
+    double x = ReadDouble("Enter X coordinate: ");
+    double y = ReadDouble("Enter Y coordinate: ");
+
+    graph.AddNode(new Node(id, x, y));
+    Console.WriteLine("City " + id + " added.");
+}
+
+void AddRoad(Graph graph)
+{
+    int source = ReadInt("Enter first city ID: ");
+    int target = ReadInt("Enter second city ID: ");
+
+    bool sourceExists = graph.GetAllNodeIds().Contains(source);
+    bool targetExists = graph.GetAllNodeIds().Contains(target);
+
+    if (sourceExists == false || targetExists == false)
+    {
+        Console.WriteLine("Both cities must already exist. Add them first.");
+        return;
+    }
+
+    double distanceKm = ReadDouble("Enter distance (km): ");
+    int speedLimitKmh = ReadInt("Enter speed limit (km/h): ");
+    double travelTimeMin = (distanceKm / speedLimitKmh) * 60;
+
+    graph.AddEdge(new Edge(source, target, distanceKm, travelTimeMin, speedLimitKmh));
+    Console.WriteLine("Road " + source + " - " + target + " added (both directions).");
 }
