@@ -99,8 +99,9 @@ namespace UrbanRoutingEngine
                 int id = int.Parse(parts[0]);
                 double x = double.Parse(parts[1]);
                 double y = double.Parse(parts[2]);
+                string name = "City " + id;
 
-                graph.AddNode(new Node(id, x, y));
+                graph.AddNode(new Node(id, x, y, name));
             }
 
             var edgeLines = File.ReadAllLines(edgesFilePath);
