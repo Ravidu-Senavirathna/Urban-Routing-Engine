@@ -73,10 +73,6 @@ while (running)
     {
         PerformanceTest.RunAllSizes();
     }
-    else if (choice == "11")
-    {
-        Console.WriteLine("Export to CSV - not implemented yet.");
-    }
     else if (choice == "0")
     {
         running = false;
@@ -107,7 +103,6 @@ void PrintMenu()
     Console.WriteLine("8. Check if the whole network is connected");
     Console.WriteLine("9. Find critical nodes/roads (bottlenecks)");
     Console.WriteLine("10. Run performance test");
-    Console.WriteLine("11. Export the map to CSV files");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 }
