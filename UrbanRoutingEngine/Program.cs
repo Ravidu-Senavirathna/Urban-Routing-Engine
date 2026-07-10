@@ -178,16 +178,18 @@ void BlockOrUnblockRoad(Graph graph, HashSet<string> blockedRoads)
     }
 
     string roadKey = Dijkstra.MakeRoadKey(nodeA, nodeB);
+    string labelA = NodeLabel(graph, nodeA);
+    string labelB = NodeLabel(graph, nodeB);
 
     if (blockedRoads.Contains(roadKey))
     {
         blockedRoads.Remove(roadKey);
-        Console.WriteLine("Road " + nodeA + " - " + nodeB + " is now UNBLOCKED.");
+        Console.WriteLine("Road " + labelA + " - " + labelB + " is now UNBLOCKED.");
     }
     else
     {
         blockedRoads.Add(roadKey);
-        Console.WriteLine("Road " + nodeA + " - " + nodeB + " is now BLOCKED.");
+        Console.WriteLine("Road " + labelA + " - " + labelB + " is now BLOCKED.");
     }
 }
 
@@ -237,7 +239,13 @@ void RunShortestPath(Graph graph, HashSet<string> blockedRoads)
     }
     else
     {
-        Console.WriteLine("Path: " + string.Join(" -> ", result.Path));
+        List<string> pathLabels = new List<string>();
+        foreach (int nodeId in result.Path)
+        {
+            pathLabels.Add(NodeLabel(graph, nodeId));
+        }
+
+        Console.WriteLine("Path: " + string.Join(" -> ", pathLabels));
         Console.WriteLine("Total distance: " + result.TotalCost.ToString("F2") + "km");
     }
 }
@@ -276,7 +284,7 @@ void RunReachability(Graph graph, HashSet<string> blockedRoads)
     Console.WriteLine("Nodes reachable within " + budget + unitLabel + ":");
     foreach (int nodeId in result.ReachableNodeIds)
     {
-        Console.WriteLine("  Node " + nodeId + " - " + result.DistanceToEachNode[nodeId].ToString("F2") + unitLabel);
+        Console.WriteLine("  " + NodeLabel(graph, nodeId) + " - " + result.DistanceToEachNode[nodeId].ToString("F2") + unitLabel);
     }
 }
 
@@ -299,13 +307,15 @@ void RunBottleneckDetection(Graph graph)
     Console.WriteLine("Articulation points (critical cities):");
     foreach (int nodeId in result.ArticulationPoints)
     {
-        Console.WriteLine("  Node " + nodeId);
+        Console.WriteLine("  " + NodeLabel(graph, nodeId));
     }
 
     Console.WriteLine("Bridges (critical roads):");
     foreach (Bridge bridge in result.Bridges)
     {
-        Console.WriteLine("  " + bridge.ToString());
+        string labelA = NodeLabel(graph, bridge.NodeA);
+        string labelB = NodeLabel(graph, bridge.NodeB);
+        Console.WriteLine("  Bridge(" + labelA + " - " + labelB + ")");
     }
 }
 
@@ -402,11 +412,14 @@ void AddCity(Graph graph)
         return;
     }
 
+    Console.Write("Enter city name: ");
+    string name = Console.ReadLine();
+
     double x = ReadDouble("Enter X coordinate: ");
     double y = ReadDouble("Enter Y coordinate: ");
 
-    graph.AddNode(new Node(id, x, y));
-    Console.WriteLine("City " + id + " added.");
+    graph.AddNode(new Node(id, x, y, name));
+    Console.WriteLine("City " + id + " (" + name + ") added.");
 }
 
 void AddRoad(Graph graph)
@@ -433,12 +446,21 @@ void AddRoad(Graph graph)
 
     graph.AddEdge(new Edge(source, target, distanceKm, travelTimeMin, speedLimitKmh), bothWays);
 
+    string labelSource = NodeLabel(graph, source);
+    string labelTarget = NodeLabel(graph, target);
+
     if (bothWays)
     {
-        Console.WriteLine("Road " + source + " - " + target + " added (both directions).");
+        Console.WriteLine("Road " + labelSource + " - " + labelTarget + " added (both directions).");
     }
     else
     {
-        Console.WriteLine("Road " + source + " -> " + target + " added (one direction only).");
+        Console.WriteLine("Road " + labelSource + " -> " + labelTarget + " added (one direction only).");
     }
+}
+
+
+string NodeLabel(Graph graph, int nodeId)
+{
+    return graph.GetNode(nodeId).ToString();
 }
