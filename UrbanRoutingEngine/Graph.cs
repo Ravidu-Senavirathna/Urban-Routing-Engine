@@ -14,6 +14,10 @@ namespace UrbanRoutingEngine
         // coordinates (needed later for A* comparison / distance checks)
         private readonly Dictionary<int, Node> _nodes;
 
+        private int _roadCount = 0;
+
+        public int RoadCount => _roadCount;
+
         public Graph()
         {
             _adjacencyList = new Dictionary<int, List<Edge>>();
@@ -32,23 +36,27 @@ namespace UrbanRoutingEngine
             }
         }
 
-        public void AddEdge(Edge edge)
+        public void AddEdge(Edge edge, bool bothWays)
         {
-            // Forward direction: source -> target
+            // Forward direction: source -> target (always happens)
             _adjacencyList[edge.Source].Add(edge);
+            _roadCount++;
 
-            // Reverse direction: target -> source, so roads work both ways.
-            // We create a second Edge object with source/target swapped,
-            // but the SAME distance/time/speed data - it's the same road,
-            // just usable from either end.
-            var reverseEdge = new Edge(
-                edge.Target,
-                edge.Source,
-                edge.DistanceKm,
-                edge.TravelTimeMin,
-                edge.SpeedLimitKmh
-            );
-            _adjacencyList[edge.Target].Add(reverseEdge);
+            if (bothWays)
+            {
+                // Reverse direction: target -> source, so the road works both ways.
+                var reverseEdge = new Edge(
+                    edge.Target,
+                    edge.Source,
+                    edge.DistanceKm,
+                    edge.TravelTimeMin,
+                    edge.SpeedLimitKmh
+                );
+                _adjacencyList[edge.Target].Add(reverseEdge);
+            }
+            // If bothWays is false, we skip creating the reverse edge entirely -
+            // the road only appears in the Source's neighbour list, so it can
+            // only ever be travelled from Source to Target, never back.
         }
 
         public List<Edge> GetNeighbors(int nodeId)
@@ -106,7 +114,7 @@ namespace UrbanRoutingEngine
                 double travelTimeMin = double.Parse(parts[3]);
                 int speedLimitKmh = int.Parse(parts[4]);
 
-                graph.AddEdge(new Edge(source, target, distanceKm, travelTimeMin, speedLimitKmh));
+                graph.AddEdge(new Edge(source, target, distanceKm, travelTimeMin, speedLimitKmh), true);
             }
 
             return graph;

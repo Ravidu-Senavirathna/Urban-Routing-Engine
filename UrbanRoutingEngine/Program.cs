@@ -214,7 +214,7 @@ void ShowSummary(Graph graph)
     int realRoadCount = totalEdgeEntries / 2;
 
     Console.WriteLine("Nodes: " + graph.NodeCount);
-    Console.WriteLine("Roads: " + realRoadCount);
+    Console.WriteLine("Roads: " + graph.RoadCount);
 }
 
 
@@ -416,15 +416,15 @@ void AddCity(Graph graph)
 
 void AddRoad(Graph graph)
 {
-    int source = ReadInt("Enter first city ID: ");
-    int target = ReadInt("Enter second city ID: ");
+    int source = ReadInt("Enter start city ID: ");
+    int target = ReadInt("Enter end city ID: ");
 
-    bool sourceExists = graph.GetAllNodeIds().Contains(source);
-    bool targetExists = graph.GetAllNodeIds().Contains(target);
-
-    if (sourceExists == false || targetExists == false)
+    if (NodeExists(graph, source) == false)
     {
-        Console.WriteLine("Both cities must already exist. Add them first.");
+        return;
+    }
+    if (NodeExists(graph, target) == false)
+    {
         return;
     }
 
@@ -432,6 +432,18 @@ void AddRoad(Graph graph)
     int speedLimitKmh = ReadInt("Enter speed limit (km/h): ");
     double travelTimeMin = (distanceKm / speedLimitKmh) * 60;
 
-    graph.AddEdge(new Edge(source, target, distanceKm, travelTimeMin, speedLimitKmh));
-    Console.WriteLine("Road " + source + " - " + target + " added (both directions).");
+    Console.WriteLine("1) Two-way (both directions)   2) One-way (start to end only)");
+    string directionChoice = Console.ReadLine();
+    bool bothWays = (directionChoice != "2");
+
+    graph.AddEdge(new Edge(source, target, distanceKm, travelTimeMin, speedLimitKmh), bothWays);
+
+    if (bothWays)
+    {
+        Console.WriteLine("Road " + source + " - " + target + " added (both directions).");
+    }
+    else
+    {
+        Console.WriteLine("Road " + source + " -> " + target + " added (one direction only).");
+    }
 }
