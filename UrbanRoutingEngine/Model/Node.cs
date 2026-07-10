@@ -7,17 +7,19 @@ namespace UrbanRoutingEngine.Models
         public int Id { get; }
         public double X { get; }
         public double Y { get; }
+        public string Name { get; }
 
-        public Node(int id, double x, double y)
+        public Node(int id, double x, double y, string name)
         {
             Id = id;
             X = x;
             Y = y;
+            Name = name;
         }
 
         public override string ToString()
         {
-            return $"Node({Id})";
+            return Name + " (" + Id + ")";
         }
     }
 }
