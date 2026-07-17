@@ -239,7 +239,22 @@ void RunShortestPath(Graph graph, HashSet<string> blockedRoads)
         return;
     }
 
-    PathResult result = Dijkstra.FindShortestPath(graph, startId, endId, false, blockedRoads);
+    Console.WriteLine("Optimize by:");
+    Console.WriteLine("1) Distance (km)   2) Travel time (minutes)");
+    string metricChoice = Console.ReadLine();
+
+    bool useTravelTime = (metricChoice == "2");
+    string unitLabel;
+    if (useTravelTime)
+    {
+        unitLabel = "min";
+    }
+    else
+    {
+        unitLabel = "km";
+    }
+
+    PathResult result = Dijkstra.FindShortestPath(graph, startId, endId, useTravelTime, blockedRoads);
 
     if (result.Path.Count == 0)
     {
@@ -254,7 +269,7 @@ void RunShortestPath(Graph graph, HashSet<string> blockedRoads)
         }
 
         Console.WriteLine("Path: " + string.Join(" -> ", pathLabels));
-        Console.WriteLine("Total distance: " + result.TotalCost.ToString("F2") + "km");
+        Console.WriteLine("Total cost: " + result.TotalCost.ToString("F2") + unitLabel);
     }
 }
 
