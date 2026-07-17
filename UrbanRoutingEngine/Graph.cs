@@ -120,5 +120,16 @@ namespace UrbanRoutingEngine
 
             return graph;
         }
+        public bool HasReverseRoad(int source, int target)
+        {
+            foreach (Edge candidate in GetNeighbors(target))
+            {
+                if (candidate.Target == source)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 }

@@ -73,6 +73,13 @@ while (running)
     {
         PerformanceTest.RunAllSizes();
     }
+    else if (choice == "11")
+    {
+        if (GraphIsLoaded(graph))
+        {
+            ShowNetworkTables(graph, blockedRoads);
+        }
+    }
     else if (choice == "0")
     {
         running = false;
@@ -103,6 +110,7 @@ void PrintMenu()
     Console.WriteLine("8. Check if the whole network is connected");
     Console.WriteLine("9. Find critical nodes/roads (bottlenecks)");
     Console.WriteLine("10. Run performance test");
+    Console.WriteLine("11. Show city and road tables");
     Console.WriteLine("0. Exit");
     Console.Write("Choose an option: ");
 }
@@ -463,4 +471,98 @@ void AddRoad(Graph graph)
 string NodeLabel(Graph graph, int nodeId)
 {
     return graph.GetNode(nodeId).ToString();
+}
+
+
+
+
+
+void ShowNetworkTables(Graph graph, HashSet<string> blockedRoads)
+{
+    Console.WriteLine("--- Cities ---");
+    Console.WriteLine(
+        "ID".PadRight(6) +
+        "Name".PadRight(15) +
+        "X".PadRight(10) +
+        "Y".PadRight(10)
+    );
+
+    List<int> allNodeIds = graph.GetAllNodeIds();
+    foreach (int nodeId in allNodeIds)
+    {
+        Node node = graph.GetNode(nodeId);
+        Console.WriteLine(
+            node.Id.ToString().PadRight(6) +
+            node.Name.PadRight(15) +
+            node.X.ToString("F2").PadRight(10) +
+            node.Y.ToString("F2").PadRight(10)
+        );
+    }
+
+    Console.WriteLine();
+    Console.WriteLine("--- Roads ---");
+    Console.WriteLine(
+        "Start".PadRight(15) +
+        "End".PadRight(15) +
+        "Dist(km)".PadRight(10) +
+        "Time(min)".PadRight(10) +
+        "Speed".PadRight(8) +
+        "Type".PadRight(10) +
+        "Blocked".PadRight(8)
+    );
+
+    HashSet<string> alreadyPrinted = new HashSet<string>();
+
+    foreach (int nodeId in allNodeIds)
+    {
+        foreach (Edge edge in graph.GetNeighbors(nodeId))
+        {
+            bool isTwoWay = graph.HasReverseRoad(edge.Source, edge.Target);
+            string roadKey = Dijkstra.MakeRoadKey(edge.Source, edge.Target);
+
+            if (isTwoWay)
+            {
+                // Only print a two-way road the FIRST time we see either
+                // direction, so it doesn't appear twice in the table.
+                if (alreadyPrinted.Contains(roadKey))
+                {
+                    continue;
+                }
+                alreadyPrinted.Add(roadKey);
+            }
+
+            string startName = graph.GetNode(edge.Source).Name;
+            string endName = graph.GetNode(edge.Target).Name;
+
+            string roadType;
+            if (isTwoWay)
+            {
+                roadType = "Two-way";
+            }
+            else
+            {
+                roadType = "One-way";
+            }
+
+            string blockedStatus;
+            if (blockedRoads.Contains(roadKey))
+            {
+                blockedStatus = "Yes";
+            }
+            else
+            {
+                blockedStatus = "No";
+            }
+
+            Console.WriteLine(
+                startName.PadRight(15) +
+                endName.PadRight(15) +
+                edge.DistanceKm.ToString("F2").PadRight(10) +
+                edge.TravelTimeMin.ToString("F2").PadRight(10) +
+                edge.SpeedLimitKmh.ToString().PadRight(8) +
+                roadType.PadRight(10) +
+                blockedStatus.PadRight(8)
+            );
+        }
+    }
 }
