@@ -13,10 +13,9 @@ namespace UrbanRoutingEngine.Algorithms
 
             if (allNodeIds.Count == 0)
             {
-                return true; // an empty graph has nothing disconnected
+                return true;
             }
 
-            // Start a plain BFS from any node - the first one in the list
             int startId = allNodeIds[0];
 
             HashSet<int> visited = new HashSet<int>();
@@ -39,7 +38,6 @@ namespace UrbanRoutingEngine.Algorithms
                 }
             }
 
-            // If every node was visited, the network is fully connected
             return visited.Count == allNodeIds.Count;
         }
     }

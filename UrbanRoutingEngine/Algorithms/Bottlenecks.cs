@@ -20,12 +20,9 @@ namespace UrbanRoutingEngine.Algorithms
 
             foreach (int nodeId in allNodeIds)
             {
-                parent[nodeId] = -1; // -1 means "no parent" (this node hasn't been reached yet)
+                parent[nodeId] = -1;
             }
 
-            // Run DFS from every node, in case the graph has separate
-            // disconnected pieces (for a connected graph, this only
-            // actually runs once, from the first node)
             foreach (int nodeId in allNodeIds)
             {
                 if (visited.Contains(nodeId) == false)
@@ -56,14 +53,11 @@ namespace UrbanRoutingEngine.Algorithms
 
                 if (neighbor == parent[current])
                 {
-                    continue; // skip going straight back the way we came
+                    continue;
                 }
 
                 if (visited.Contains(neighbor))
                 {
-                    // Already visited - this is a "back edge" to an ancestor.
-                    // It means there IS another way back to earlier in the
-                    // network, so update our low-link if this is lower.
                     if (discoveryTime[neighbor] < lowLink[current])
                     {
                         lowLink[current] = discoveryTime[neighbor];
@@ -76,25 +70,16 @@ namespace UrbanRoutingEngine.Algorithms
 
                     Explore(graph, neighbor, ref timer, visited, discoveryTime, lowLink, parent, articulationPoints, bridges);
 
-                    // After fully exploring the neighbor, pull its low-link
-                    // up into ours, if it found something reaching further back
                     if (lowLink[neighbor] < lowLink[current])
                     {
                         lowLink[current] = lowLink[neighbor];
                     }
 
-                    // Articulation point rule (for a non-root node):
-                    // if the neighbor's best low-link is NOT earlier than us,
-                    // the neighbor's only way back to the rest of the graph
-                    // is through this node.
                     if (parent[current] != -1 && lowLink[neighbor] >= discoveryTime[current])
                     {
                         articulationPoints.Add(current);
                     }
 
-                    // Bridge rule: if the neighbor's low-link is STRICTLY
-                    // later than us, there is no back path at all except
-                    // this exact edge - so this edge is a bridge.
                     if (lowLink[neighbor] > discoveryTime[current])
                     {
                         bridges.Add(new Bridge(current, neighbor));
@@ -102,11 +87,6 @@ namespace UrbanRoutingEngine.Algorithms
                 }
             }
 
-            // Root node special case: the starting node of the DFS has no
-            // parent, so the rule above never applies to it. Instead, a root
-            // is an articulation point only if it has MORE THAN ONE separate
-            // branch of the DFS tree - meaning removing it would split its
-            // children into separate disconnected groups.
             if (parent[current] == -1 && childCount > 1)
             {
                 articulationPoints.Add(current);

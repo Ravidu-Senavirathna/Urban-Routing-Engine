@@ -96,9 +96,6 @@ namespace UrbanRoutingEngine.Algorithms
             return new PathResult(path, distances[endId]);
         }
 
-        // Turns a road between two nodes into one consistent text key,
-        // e.g. MakeRoadKey(10, 5) and MakeRoadKey(5, 10) both return "5-10".
-        // This is how blocking a road works correctly in both directions.
         public static string MakeRoadKey(int nodeA, int nodeB)
         {
             int smaller = Math.Min(nodeA, nodeB);

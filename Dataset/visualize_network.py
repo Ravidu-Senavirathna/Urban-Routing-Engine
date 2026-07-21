@@ -5,8 +5,8 @@ import matplotlib.pyplot as plt
 # Get the folder where this Python file is located
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-NODES_FILE = os.path.join(BASE_DIR, "nodes.csv")
-EDGES_FILE = os.path.join(BASE_DIR, "edges.csv")
+NODES_FILE = os.path.join(BASE_DIR, "nodes500.csv")
+EDGES_FILE = os.path.join(BASE_DIR, "edges500.csv")
 
 
 def load_nodes(filename):

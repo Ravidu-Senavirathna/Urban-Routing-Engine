@@ -8,7 +8,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 
 # You can change these values to generate different dataset sizes
-NUMBER_OF_NODES = 50000
+NUMBER_OF_NODES = 500
 SIDE_CLUSTER_SIZE = 8     # how many nodes go into the side cluster
 RANDOM_SEED = 42          # keep this fixed so results are repeatable
  

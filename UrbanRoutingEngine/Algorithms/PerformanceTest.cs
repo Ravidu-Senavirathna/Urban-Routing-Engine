@@ -14,13 +14,16 @@ namespace UrbanRoutingEngine.Algorithms
         {
             int[] sizesToTest = { 25, 50, 100, 500 };
 
-            Console.WriteLine("Size | Dijkstra (ms) | Reachability (ms) | Connectivity (ms) | Bottlenecks (ms)");
-            Console.WriteLine("---------------------------------------------------------------------------");
+            Console.WriteLine("Size | Memory (KB) | Dijkstra (ms) | Reachability (ms) | Connectivity (ms) | Bottlenecks (ms)");
+            Console.WriteLine("-------------------------------------------------------------------------------------------");
 
             foreach (int size in sizesToTest)
             {
                 string nodesPath = "Data/nodes" + size + ".csv";
                 string edgesPath = "Data/edges" + size + ".csv";
+
+                long memoryBytes = MeasureGraphMemoryBytes(nodesPath, edgesPath);
+                double memoryKb = memoryBytes / 1024.0;
 
                 Graph graph = Graph.LoadFromCsv(nodesPath, edgesPath);
 
@@ -31,6 +34,7 @@ namespace UrbanRoutingEngine.Algorithms
 
                 Console.WriteLine(
                     size + " | " +
+                    memoryKb.ToString("F2") + " | " +
                     dijkstraTime.ToString("F4") + " | " +
                     reachabilityTime.ToString("F4") + " | " +
                     connectivityTime.ToString("F4") + " | " +
@@ -100,6 +104,22 @@ namespace UrbanRoutingEngine.Algorithms
 
             stopwatch.Stop();
             return stopwatch.Elapsed.TotalMilliseconds / REPEAT_COUNT;
+        }
+
+        private static long MeasureGraphMemoryBytes(string nodesPath, string edgesPath)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            GC.Collect();
+            long memoryBefore = GC.GetTotalMemory(true);
+
+            Graph graph = Graph.LoadFromCsv(nodesPath, edgesPath);
+
+            long memoryAfter = GC.GetTotalMemory(true);
+
+            GC.KeepAlive(graph);
+
+            return memoryAfter - memoryBefore;
         }
     }
 }

@@ -6,12 +6,8 @@ namespace UrbanRoutingEngine
 {
     public class Graph
     {
-        // The adjacency list itself:
-        // each node ID maps to a list of edges leaving that node
         private readonly Dictionary<int, List<Edge>> _adjacencyList;
 
-        // Keep the actual Node objects too, so we can look up
-        // coordinates (needed later for A* comparison / distance checks)
         private readonly Dictionary<int, Node> _nodes;
 
         private int _roadCount = 0;
@@ -28,8 +24,6 @@ namespace UrbanRoutingEngine
         {
             _nodes[node.Id] = node;
 
-            // make sure every node has an (initially empty) edge list,
-            // even if it has no connections yet
             if (!_adjacencyList.ContainsKey(node.Id))
             {
                 _adjacencyList[node.Id] = new List<Edge>();
@@ -38,13 +32,11 @@ namespace UrbanRoutingEngine
 
         public void AddEdge(Edge edge, bool bothWays)
         {
-            // Forward direction: source -> target (always happens)
             _adjacencyList[edge.Source].Add(edge);
             _roadCount++;
 
             if (bothWays)
             {
-                // Reverse direction: target -> source, so the road works both ways.
                 var reverseEdge = new Edge(
                     edge.Target,
                     edge.Source,
@@ -54,9 +46,6 @@ namespace UrbanRoutingEngine
                 );
                 _adjacencyList[edge.Target].Add(reverseEdge);
             }
-            // If bothWays is false, we skip creating the reverse edge entirely -
-            // the road only appears in the Source's neighbour list, so it can
-            // only ever be travelled from Source to Target, never back.
         }
 
         public List<Edge> GetNeighbors(int nodeId)
@@ -83,10 +72,6 @@ namespace UrbanRoutingEngine
 
         public int NodeCount => _nodes.Count;
 
-        // --- Loading, now living directly on Graph ---
-        // Static because it builds and returns a brand new Graph,
-        // rather than operating on an existing instance (you call
-        // Graph.LoadFromCsv(...), not someGraph.LoadFromCsv(...))
         public static Graph LoadFromCsv(string nodesFilePath, string edgesFilePath)
         {
             var graph = new Graph();

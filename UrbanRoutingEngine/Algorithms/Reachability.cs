@@ -41,8 +41,6 @@ namespace UrbanRoutingEngine.Algorithms
                 }
                 visited.Add(current);
 
-                // Do not expand past this node if it's already over budget -
-                // anything further from here would only be even more expensive.
                 if (distances[current] > budget)
                 {
                     continue;
@@ -77,7 +75,6 @@ namespace UrbanRoutingEngine.Algorithms
                 }
             }
 
-            // Collect every node whose final distance is within the budget
             var reachableNodeIds = new List<int>();
             var finalDistances = new Dictionary<int, double>();
 
